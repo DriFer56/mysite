@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Опрос участников · Экспертная система по СИМ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#173732;font:17px/1.53 "Source Sans 3","Segoe UI",Arial,sans-serif}main{max-width:780px;padding:24px 24px 48px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #bac9bd;padding:12px 0;color:#315b50;font-weight:bold}article{padding:24px 0}h1{font:normal clamp(30px,5vw,47px)/1.12 Georgia,serif;margin:12px 0 20px;letter-spacing:-.03em}h2{font-size:22px;line-height:1.28;margin:0 0 10px}p{margin:10px 0 18px}.case,blockquote{background:#e2eee4;color:#163d34;border-left:4px solid #438065;padding:19px 22px;margin:15px 0 20px;font-size:19px}.muted,small{color:#4b625b}small{display:block;font-size:15px}fieldset{margin:0 0 12px;padding:12px 14px;border:1px solid #b5c7be;border-radius:6px;min-width:0;background:#fff}legend{padding:0 5px;font-weight:bold}.options{display:flex;gap:12px;margin:8px 0 0}.choice{display:inline-flex;align-items:center;gap:6px;border:1px solid #b7c8c0;padding:7px 14px;border-radius:5px;cursor:pointer}.choice:has(:checked){background:#d7eadd;border-color:#42735e}input{accent-color:#21654d}select,textarea{font:inherit;border:1px solid #98afa4;border-radius:5px;padding:10px;background:white;color:#16362c;max-width:100%}textarea{width:100%;margin-top:5px}button{font:inherit;font-weight:bold;background:#205b46;color:white;border:0;border-radius:5px;padding:12px 20px;cursor:pointer;margin:8px 8px 4px 0}button:hover{background:#184434}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d59232;outline-offset:3px}label.large{display:block;font-weight:bold;margin:18px 0 6px}details{margin:14px 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:7px;border-bottom:1px solid #c8d3ca}th:last-child,td:last-child{text-align:right}#stage:focus{outline:0}.second{background:#e1e9e3;color:#234336}.second:hover{background:#d1dfd4}ol{padding-left:22px}@media(max-width:500px){main{padding:12px 15px 35px}article{padding:18px 0}.case{padding:14px}fieldset{padding:10px}body{font-size:16px}}
+</style>
+<main><header><span>Тестирование экспертной системы</span><span id="counter"></span></header><article id="stage" tabindex="-1"><h1>Как разбирать обращения о самокатах?</h1><p>Представьте, что вы специалист, который разбирает обращения жителей Петербурга. Прочитайте три учебные ситуации и ответьте на вопросы по тексту. Система предложит первое действие, а вы сможете оценить рекомендацию.</p><form id="start"><label class="large" for="category">К какой категории вы относитесь?</label><select required id="category"><option value="">Выберите один вариант</option><option>Студент</option><option>Специалист в сфере транспорта или управления</option><option>Преподаватель</option><option>Другая категория</option></select><p class="muted">ФИО указывать не нужно. Пройдите форму за один раз. В конце сохраните ответы и отправьте их организатору.</p><button>Начать</button></form></article><noscript>Для работы формы откройте файл в браузере с включённым JavaScript.</noscript></main>
+<script>
+'use strict';
+const data={"cases": [["СПБ-01", "Приморский", "У выхода № 1 станции метро несколько дней подряд самокаты стоят поперёк прохода к остановке. С коляской приходится обходить их по газону."], ["СПБ-02", "Центральный", "Вчера возле арки дома 8 на улице А арендный самокат быстро проехал вплотную к пешеходу. В обращении указаны оператор, номер самоката и время."], ["СПБ-09", "Адмиралтейский", "Возле главного входа в сад Ж утром регулярно быстро ездят среди пешеходов. Там же оставляют самокаты поперёк прохода. Оба явления видны на фотографиях."]], "questions": [["Можно ли определить конкретный участок?", "Достаточно адреса, метки на карте или однозначного ориентира."], ["Можно ли установить конкретную поездку на арендном СИМ?", "Известны оператор и номер поездки либо оператор, номер СИМ и время события."], ["Мешают ли припаркованные СИМ проходу?", "В обращении сказано, какой проход перекрыт или сужен стоящими СИМ."], ["Связан ли конфликт со скоростью движения СИМ среди пешеходов?", "Есть описание быстрого проезда рядом с людьми или опасного сближения из-за скорости."], ["Описан ли разрыв велосипедного маршрута?", "Указано, где заканчивается участок и как разрыв вынуждает менять путь."], ["Повторяется ли проблема в одном месте?", "Приведены разные эпизоды либо прямо сказано, что ситуация повторяется. Несколько СИМ в одном эпизоде считаются одним случаем."]], "outcomes": [["И1", "Запросить уточнения", "Уточнить место, обстоятельства или примеры эпизодов, которых не хватает для выбора меры."], ["И2", "Направить запрос оператору", "Передать сведения о конкретной поездке для проверки обстоятельств."], ["И3", "Проверить размещение парковки", "Осмотреть проход и оценить, поможет ли перенос или изменение границ места стоянки."], ["И4", "Оценить необходимость зоны пониженной скорости", "Проверить условия движения на участке и обоснованность ограничения скорости."], ["И5", "Обследовать разрыв маршрута", "Проверить, как можно связать участки и сохранить непрерывность маршрута."], ["И6", "Организовать наблюдение на месте", "Зафиксировать, где и когда возникает конфликт, и установить его основную причину."]], "matrix": [[0.35, 0.85, 0.95, 0.95, 0.95, 0.95], [0.15, 0.95, 0.35, 0.3, 0.15, 0.25], [0.3, 0.4, 0.9, 0.1, 0.1, 0.4], [0.2, 0.4, 0.1, 0.9, 0.1, 0.4], [0.1, 0.1, 0.1, 0.1, 0.95, 0.2], [0.25, 0.15, 0.9, 0.9, 0.45, 0.9]], "prior": [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666]};
+const stage=document.getElementById('stage');
+const code='У-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+let category='',index=0;
+const records=[];
+function action([place,ride,parking,speed,gap,repeat]){
+ if(!place)return 0;
+ if(Number(parking)+Number(speed)+Number(gap)>=2)return 5;
+ if(gap)return 4;
+ if(parking&&repeat)return 2;
+ if(speed&&repeat)return 3;
+ if(ride)return 1;
+ return repeat?5:0;
+}
+function posterior(bits){
+ const w=data.prior.map((p,i)=>bits.reduce((v,yes,j)=>v*(yes?data.matrix[j][i]:1-data.matrix[j][i]),p));
+ const total=w.reduce((x,y)=>x+y);
+ return w.map(x=>x/total);
+}
+function display(html){stage.innerHTML=html;stage.focus();window.scrollTo(0,0)}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const pct=x=>(100*x).toFixed(2).replace('.',',')+' %';
+document.getElementById('start').onsubmit=e=>{e.preventDefault();category=document.getElementById('category').value;questions()};
+function questions(){
+ const [id,district,message]=data.cases[index];
+ document.getElementById('counter').textContent=(index+1)+' из '+data.cases.length;
+ const items=data.questions.map(([q,h],i)=>'<fieldset><legend>'+ (i+1)+'. '+escapeText(q)+'</legend><small>'+escapeText(h)+'</small><div class="options">'+['Да','Нет'].map(x=>'<label class="choice"><input required type="radio" name="q'+i+'" value="'+x+'">'+x+'</label>').join('')+'</div></fieldset>').join('');
+ display('<h1>Обращение '+id+'</h1><div class="case"><small>'+district+' район</small>'+escapeText(message)+'</div><p>Выберите «Да», если признак описан в обращении. Если о нём ничего не сказано, выберите «Нет».</p><form id="answers">'+items+'<button>Получить рекомендацию</button></form>');
+ document.getElementById('answers').onsubmit=e=>{
+  e.preventDefault();const answers=new FormData(e.target);
+  const bits=data.questions.map((_,i)=>answers.get('q'+i)==='Да');
+  feedback({id,bits,result:action(bits),p:posterior(bits)});
+ };
+}
+function feedback(r){
+ const [id,label,description]=data.outcomes[r.result];
+ const detail=r.p.map((p,i)=>'<tr><td>'+escapeText(data.outcomes[i][1])+'</td><td>'+pct(p)+'</td></tr>').join('');
+ display('<h1>Рекомендация по '+r.id+'</h1><div class="case"><h2>'+escapeText(label)+'</h2>'+escapeText(description)+'</div><details><summary>Посмотреть вероятности шести исходов</summary><p>Первое действие определяется правилами. Проценты – оценки учебной модели по вашим ответам.</p><table><thead><tr><th>Исход</th><th>Вероятность</th></tr></thead><tbody>'+detail+'</tbody></table></details><form id="review"><label class="large" for="agree">Подходит ли это действие для обращения?</label><select id="agree" required><option value="">Выберите ответ</option><option>Да</option><option>Нет</option><option>Затрудняюсь ответить</option></select><label class="large" for="comment">Что было неясно? <small>Комментарий по желанию</small></label><textarea id="comment" rows="2" maxlength="400"></textarea><button>'+(index===2?'Завершить опрос':'Следующее обращение')+'</button></form>');
+ document.getElementById('review').onsubmit=e=>{e.preventDefault();records.push({...r,agree:document.querySelector('#agree').value,comment:document.querySelector('#comment').value.trim()});index++;index<data.cases.length?questions():finish()};
+}
+function plain(){
+ return ['Участник '+code+' · '+category,...records.map(r=>[r.id,'В1–В6: '+r.bits.map(b=>b?'Да':'Нет').join(', '),'Рекомендация: '+data.outcomes[r.result].slice(0,2).join(' – '),'Подходит: '+r.agree,...(r.comment?['Комментарий: '+r.comment]:[])].join('\n'))].join('\n\n')
+}
+function csv(){
+ const header=['Участник','Категория','Обращение',...data.questions.map((_,i)=>'В'+(i+1)),'Код исхода','Рекомендация',...data.outcomes.map(x=>'Вероятность '+x[0]),'Действие подходит','Комментарий'];
+ const rows=records.map(r=>[code,category,r.id,...r.bits.map(b=>b?'Да':'Нет'),...data.outcomes[r.result].slice(0,2),...r.p.map(p=>p.toFixed(8).replace('.',',')),r.agree,r.comment]);
+ const quote=s=>{let v=String(s);if(/^[\s]*[=+@\-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ return '\uFEFF'+[header,...rows].map(row=>row.map(quote).join(';')).join('\r\n')
+}
+function finish(){
+ document.getElementById('counter').textContent='3 из 3';
+ display('<h1>Все три обращения разобраны</h1><p>Сохраните файл результатов и отправьте его тому, кто пригласил вас пройти опрос. Ответы хранятся на этой странице до её закрытия.</p><button id="save">Скачать ответы (.csv)</button><details><summary>Отправить ответы текстом</summary><label class="large" for="plain">Скопируйте текст и перешлите организатору</label><textarea readonly id="plain" rows="10"></textarea></details>');
+ document.querySelector('#plain').value=plain();
+ document.querySelector('#save').onclick=()=>{const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='СИМ_'+code+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+}
+</script></html>
